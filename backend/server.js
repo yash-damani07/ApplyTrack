@@ -10,19 +10,28 @@ import errorMiddleware from "./middleware/errorMiddleware.js";
 const app = express();
 
 // =====================================
-// 1. MIDDLEWARE
+// 1. CORS CONFIGURATION
 // =====================================
+
+const frontendUrl =
+  process.env.FRONTEND_URL || "http://localhost:5173";
 
 app.use(
   cors({
-    origin: "http://localhost:5173"
+    origin: frontendUrl,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type"]
   })
 );
 
-app.use(express.json());
+// =====================================
+// 2. JSON BODY PARSER
+// =====================================
+
+app.use(express.json({ limit: "1mb" }));
 
 // =====================================
-// 2. HEALTH CHECK API
+// 3. HEALTH CHECK API
 // =====================================
 
 app.get("/api/health", (req, res) => {
@@ -33,13 +42,13 @@ app.get("/api/health", (req, res) => {
 });
 
 // =====================================
-// 3. APPLICATION ROUTES
+// 4. APPLICATION ROUTES
 // =====================================
 
 app.use("/api/applications", applicationRoutes);
 
 // =====================================
-// 4. NOT FOUND HANDLER
+// 5. NOT FOUND HANDLER
 // =====================================
 
 app.use((req, res, next) => {
@@ -52,14 +61,13 @@ app.use((req, res, next) => {
 });
 
 // =====================================
-// 5. ERROR HANDLING MIDDLEWARE
-// Keep this after all routes
+// 6. ERROR HANDLING MIDDLEWARE
 // =====================================
 
 app.use(errorMiddleware);
 
 // =====================================
-// 6. DATABASE CONNECTION & SERVER START
+// 7. DATABASE CONNECTION & SERVER START
 // =====================================
 
 const PORT = process.env.PORT || 5000;

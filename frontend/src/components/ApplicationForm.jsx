@@ -60,11 +60,41 @@ const ApplicationForm = ({
     event.preventDefault();
     setError("");
 
-    if (!formData.company.trim() || !formData.role.trim()) {
-      setError("Please enter both company name and job role.");
+    // Validate company name
+    if (!formData.company.trim()) {
+      setError("Company name is required.");
       return;
     }
 
+    // Validate job role
+    if (!formData.role.trim()) {
+      setError("Job role is required.");
+      return;
+    }
+
+    // Validate application date
+    if (
+      !formData.applicationDate ||
+      Number.isNaN(
+        new Date(`${formData.applicationDate}T00:00:00`).getTime()
+      )
+    ) {
+      setError("Please provide a valid application date.");
+      return;
+    }
+
+    // Validate optional interview date
+    if (
+      formData.interviewDate &&
+      Number.isNaN(
+        new Date(`${formData.interviewDate}T00:00:00`).getTime()
+      )
+    ) {
+      setError("Please provide a valid interview date.");
+      return;
+    }
+
+    // Validate salary
     if (
       formData.salary !== "" &&
       (!Number.isFinite(Number(formData.salary)) ||
@@ -144,6 +174,7 @@ const ApplicationForm = ({
 
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
+
             <div className="form-group">
               <label htmlFor="company">Company Name *</label>
               <input
@@ -265,6 +296,7 @@ const ApplicationForm = ({
                 placeholder="Add interview details, follow-up reminders or other notes..."
               />
             </div>
+
           </div>
 
           {error && (

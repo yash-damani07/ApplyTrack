@@ -11,7 +11,8 @@ import {
   getApplicationStats,
   createApplication,
   updateApplication,
-  deleteApplication
+  deleteApplication,
+  getApiErrorMessage
 } from "./services/applicationService";
 
 import Sidebar from "./components/Sidebar";
@@ -46,6 +47,8 @@ function App() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Fetch applications and dashboard statistics
   const loadData = useCallback(async () => {
@@ -53,19 +56,39 @@ function App() {
       setLoading(true);
       setError("");
 
-      const [applicationData, statsData] = await Promise.all([
+      // allSettled so a failure in one request does not discard the other
+      const [applicationsResult, statsResult] = await Promise.allSettled([
         getApplications(),
         getApplicationStats()
       ]);
 
-      setApplications(applicationData);
-      setStats(statsData);
+      if (applicationsResult.status === "fulfilled") {
+        setApplications(applicationsResult.value);
+      }
+
+      if (statsResult.status === "fulfilled") {
+        setStats(statsResult.value);
+      }
+
+      if (
+        applicationsResult.status === "rejected" ||
+        statsResult.status === "rejected"
+      ) {
+        const failed =
+          applicationsResult.status === "rejected"
+            ? applicationsResult.reason
+            : statsResult.reason;
+
+        throw failed;
+      }
     } catch (err) {
       console.error("Error loading ApplyTrack data:", err);
 
       setError(
-        err.response?.data?.message ||
-        "Unable to load data. Please check your backend connection."
+        getApiErrorMessage(
+          err,
+          "Unable to load data. Please check your backend connection."
+        )
       );
     } finally {
       setLoading(false);
@@ -129,12 +152,16 @@ function App() {
 
   // Delete application
   const handleDeleteApplication = async (id) => {
+    // Ignore further delete attempts while one is already running
+    if (isDeleting) return;
+
     const confirmed = window.confirm(
       "Are you sure you want to delete this application?"
     );
 
     if (!confirmed) return;
 
+    setIsDeleting(true);
     try {
       await deleteApplication(id);
 
@@ -143,9 +170,10 @@ function App() {
       await loadData();
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        "Unable to delete application."
+        getApiErrorMessage(err, "Unable to delete application.")
       );
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -154,8 +182,6 @@ function App() {
     setActivePage(page);
     setError("");
   };
-
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="app-layout">
@@ -209,6 +235,7 @@ function App() {
             onEdit={openEditForm}
             onDelete={handleDeleteApplication}
             onViewAll={() => setActivePage("applications")}
+            isDeleting={isDeleting}
           />
         ) : (
           <Applications
@@ -221,6 +248,7 @@ function App() {
             onAdd={openCreateForm}
             onEdit={openEditForm}
             onDelete={handleDeleteApplication}
+            isDeleting={isDeleting}
           />
         )}
 

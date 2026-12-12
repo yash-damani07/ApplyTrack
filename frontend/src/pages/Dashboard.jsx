@@ -18,7 +18,8 @@ const Dashboard = ({
   onAdd,
   onEdit,
   onDelete,
-  onViewAll
+  onViewAll,
+  isDeleting
 }) => {
   const status = stats?.byStatus || {};
 
@@ -91,7 +92,10 @@ const Dashboard = ({
         <div className="panel-header">
           <div>
             <h3>Recent Applications</h3>
-            <p>Your latest job application activity.</p>
+            <p>
+              Your 5 most recent applications. Statistics above include all{" "}
+              {stats?.total || 0} tracked applications.
+            </p>
           </div>
 
           <button
@@ -111,6 +115,7 @@ const Dashboard = ({
             applications={applications.slice(0, 5)}
             onEdit={onEdit}
             onDelete={onDelete}
+            isDeleting={isDeleting}
           />
         )}
       </section>

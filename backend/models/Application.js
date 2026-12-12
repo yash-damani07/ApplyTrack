@@ -42,6 +42,7 @@ const applicationSchema = new mongoose.Schema(
     location: {
       type: String,
       trim: true,
+      maxlength: [100, "Location cannot exceed 100 characters"],
       default: ""
     },
 
@@ -54,6 +55,26 @@ const applicationSchema = new mongoose.Schema(
     jobUrl: {
       type: String,
       trim: true,
+      maxlength: [500, "Job URL cannot exceed 500 characters"],
+      validate: {
+        validator: (value) => {
+          if (!value) return true;
+
+          try {
+            const url = new URL(value);
+            // http allowed (job boards often redirect through it),
+            // but never credentials embedded in the URL
+            return (
+              (url.protocol === "http:" || url.protocol === "https:") &&
+              !url.username &&
+              !url.password
+            );
+          } catch {
+            return false;
+          }
+        },
+        message: "Job URL must be a valid http or https URL"
+      },
       default: ""
     },
 

@@ -12,6 +12,28 @@ const api = axios.create({
   timeout: 15000
 });
 
+/**
+ * Turn an axios error into a message a user can act on.
+ * Handles server messages, network failures (backend down) and timeouts.
+ */
+export const getApiErrorMessage = (err, fallback) => {
+  const serverMessage = err?.response?.data?.message;
+
+  if (serverMessage) {
+    return serverMessage;
+  }
+
+  if (err?.code === "ECONNABORTED" || err?.message?.includes("timeout")) {
+    return "The request timed out. Please check your connection and try again.";
+  }
+
+  if (!err?.response) {
+    return "Cannot reach the server. Please make sure the backend is running.";
+  }
+
+  return fallback;
+};
+
 // Fetch all applications
 export const getApplications = async () => {
   const response = await api.get("/applications");

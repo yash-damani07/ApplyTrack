@@ -11,12 +11,17 @@ export const getApplications = async (req, res, next) => {
 
     const filter = {};
 
-    if (status && status !== "All") {
+    // Only allow known statuses so a crafted query (e.g. ?status[$ne]=)
+    // cannot inject operator objects into the MongoDB filter.
+    const validStatuses = ["Applied", "Shortlisted", "Interview", "Selected", "Rejected"];
+
+    if (typeof status === "string" && status !== "All" && validStatuses.includes(status)) {
       filter.status = status;
     }
 
-    if (search) {
-      const safeSearch = search.replace(
+    if (typeof search === "string" && search.trim()) {
+      // Cap the term so an oversized regex scan cannot be forced
+      const safeSearch = search.trim().slice(0, 100).replace(
         /[.*+?^${}()|[\]\\]/g,
         "\\$&"
       );
@@ -139,6 +144,13 @@ export const updateApplication = async (req, res, next) => {
       if (Object.prototype.hasOwnProperty.call(req.body, field)) {
         updates[field] = req.body[field];
       }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No valid fields provided to update"
+      });
     }
 
     const application = await Application.findByIdAndUpdate(

@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { X, Save } from "lucide-react";
 
+import { getApiErrorMessage } from "../services/applicationService";
+
 const getDateValue = (date) => {
   if (!date) return "";
 
@@ -72,6 +74,49 @@ const ApplicationForm = ({
       return;
     }
 
+    // Field limits mirror the Mongoose schema (see backend/models/Application.js)
+    if (formData.company.trim().length > 100) {
+      setError("Company name cannot exceed 100 characters.");
+      return;
+    }
+
+    if (formData.role.trim().length > 100) {
+      setError("Job role cannot exceed 100 characters.");
+      return;
+    }
+
+    if (formData.location.trim().length > 100) {
+      setError("Location cannot exceed 100 characters.");
+      return;
+    }
+
+    if (formData.jobUrl.trim().length > 500) {
+      setError("Job URL cannot exceed 500 characters.");
+      return;
+    }
+
+    if (formData.notes.length > 1000) {
+      setError("Notes cannot exceed 1000 characters.");
+      return;
+    }
+
+    // Validate optional job URL (must be http/https when provided)
+    if (formData.jobUrl.trim()) {
+      let isValidUrl = false;
+
+      try {
+        const url = new URL(formData.jobUrl.trim());
+        isValidUrl = url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        isValidUrl = false;
+      }
+
+      if (!isValidUrl) {
+        setError("Please enter a valid job posting URL (starting with http:// or https://).");
+        return;
+      }
+    }
+
     // Validate application date
     if (
       !formData.applicationDate ||
@@ -121,8 +166,7 @@ const ApplicationForm = ({
       await onSubmit(payload);
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        "Unable to save application. Please try again."
+        getApiErrorMessage(err, "Unable to save application. Please try again.")
       );
     } finally {
       setSaving(false);
@@ -255,6 +299,7 @@ const ApplicationForm = ({
                 value={formData.location}
                 onChange={handleChange}
                 placeholder="e.g. Bangalore / Remote"
+                maxLength={100}
               />
             </div>
 
@@ -281,6 +326,7 @@ const ApplicationForm = ({
                 value={formData.jobUrl}
                 onChange={handleChange}
                 placeholder="https://example.com/job"
+                maxLength={500}
               />
             </div>
 

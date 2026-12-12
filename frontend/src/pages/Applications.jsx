@@ -3,7 +3,8 @@ import React from "react";
 import {
   Search,
   Filter,
-  BriefcaseBusiness
+  BriefcaseBusiness,
+  SearchX
 } from "lucide-react";
 
 import ApplicationTable from "../components/ApplicationTable";
@@ -17,8 +18,19 @@ const Applications = ({
   setStatusFilter,
   onAdd,
   onEdit,
-  onDelete
+  onDelete,
+  isDeleting
 }) => {
+  // True when the toolbar filters/search are narrowing the list.
+  // Used to show a "nothing matches" state instead of "add your first application".
+  const isFiltered =
+    searchTerm.trim() !== "" || statusFilter !== "All";
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("All");
+  };
+
   return (
     <div className="page-content">
       <section className="applications-heading">
@@ -78,11 +90,32 @@ const Applications = ({
           <div className="loading-state">
             Loading applications...
           </div>
+        ) : applications.length === 0 && isFiltered ? (
+          <div className="empty-state">
+            <div className="empty-icon">
+              <SearchX size={30} />
+            </div>
+
+            <h3>No applications match your search</h3>
+
+            <p>
+              Try a different company name, job role or status.
+            </p>
+
+            <button
+              className="secondary-button"
+              onClick={clearFilters}
+              style={{ marginTop: "14px" }}
+            >
+              Clear search &amp; filters
+            </button>
+          </div>
         ) : (
           <ApplicationTable
             applications={applications}
             onEdit={onEdit}
             onDelete={onDelete}
+            isDeleting={isDeleting}
           />
         )}
       </section>

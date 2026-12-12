@@ -238,14 +238,21 @@ Code0 was used as an assistant, not as a replacement for verification. Test outc
 
 ## Screenshots and demonstration
 
-Add genuine screenshots of the running application to `docs/screenshots/` before final assessment submission. Suggested captures:
 
-- Dashboard overview.
-- Applications list with search and status filtering.
-- Add/edit application form.
-- Validation or empty-search state.
+## Screenshots and Demonstration
 
-A live hosted demonstration has not been configured in this repository. Do not treat the local development URL as a public demo link.
+### Dashboard
+![ApplyTrack Dashboard](docs/screenshots/dashboard.png)
+
+### Applications Management
+![Applications Page](docs/screenshots/applications.png)
+
+### Add Application Form
+![Add Application Form](docs/screenshots/add-application.png)
+
+### Application Status Overview
+![Application Status Overview](docs/screenshots/dashboard-status-overview.png)
+
 
 ## Future improvements
 

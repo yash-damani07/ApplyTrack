@@ -236,9 +236,6 @@ Code0 was used as an assistant, not as a replacement for verification. Test outc
 - The committed `.env.example` files contain placeholders/defaults only. Copy them to local `.env` files and provide your own values.
 - MongoDB Atlas Network Access must permit the backend machine's IP address when using Atlas.
 
-## Screenshots and demonstration
-
-
 ## Screenshots and Demonstration
 
 ### Dashboard
